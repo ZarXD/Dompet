@@ -1,3 +1,23 @@
+// Budget calculations
+export function calculateBudgetPercentage(budgetUsed, monthlyBudget) {
+    return monthlyBudget > 0 ? (budgetUsed / monthlyBudget) * 100 : 0;
+}
+
+// Date calculations
+export function daysDiff(date1, date2) {
+    const d1 = new Date(date1);
+    const d2 = new Date(date2);
+    return Math.floor((d2 - d1) / (1000 * 60 * 60 * 24));
+}
+
+export function getDaysUntilDeadline(deadline) {
+    if (!deadline) return null;
+    const today = new Date();
+    const target = new Date(deadline);
+    const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    return diff;
+}
+
 // Remove emoji icons from insights
 export function generateInsights(trans, budget, used, income, expense) {
     const insights = [];

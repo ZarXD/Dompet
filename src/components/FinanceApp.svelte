@@ -899,3 +899,11 @@
     </div>
   </div>
 {/if}
+
+<!-- Receipt Scanner Modal -->
+{#if showReceiptScanner}
+  <ReceiptScanner 
+    onClose={() => showReceiptScanner = false}
+    on:extracted={handleExtractedData}
+  />
+{/if}
