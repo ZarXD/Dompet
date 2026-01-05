@@ -1,5 +1,5 @@
 {
-  "name": "dompet-kilat",
+  "name": "mydompet",
   "type": "module",
   "version": "0.0.1",
   "scripts": {
@@ -12,8 +12,13 @@
     "@astrojs/svelte": "^7.2.4",
     "@tailwindcss/vite": "^4.1.18",
     "astro": "^5.16.6",
+    "chart.js": "^4.5.1",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.0.0",
+    "lucide-svelte": "^0.562.0",
     "svelte": "^5.46.1",
     "tailwindcss": "^4.1.18",
+    "tesseract.js": "^7.0.0",
     "typescript": "^5.9.3"
   }
 }
