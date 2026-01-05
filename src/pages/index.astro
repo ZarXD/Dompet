@@ -1,11 +1,25 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import FinanceApp from '../components/FinanceApp.svelte';
+import '../styles/global.css'; 
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<html lang="id">
+	<head>
+		<meta charset="utf-8" />
+		<title>Dompet Kilat - Liquid OS</title>
+		<meta name="viewport" content="width=device-width" />
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+	</head>
+	<body class="min-h-screen font-['Inter'] bg-[#0f172a] text-white overflow-x-hidden relative">
+		
+		<div class="fixed top-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-purple-600/40 blur-[120px] -z-10 animate-pulse slow"></div>
+		<div class="fixed bottom-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-blue-600/40 blur-[150px] -z-10 animate-pulse slow delay-700"></div>
+		<div class="fixed top-[30%] right-[20%] w-[300px] h-[300px] rounded-full bg-cyan-500/30 blur-[100px] -z-10"></div>
+
+		<div class="relative z-10 p-4 md:p-10">
+			<FinanceApp client:load />
+		</div>
+	</body>
+</html>
