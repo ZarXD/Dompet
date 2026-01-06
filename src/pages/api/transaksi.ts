@@ -96,9 +96,14 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
+    // Create date in WIB timezone
+    const now = new Date();
+    const wibDate = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+
     const newItem = {
       id: Date.now(),
-      date: new Date().toISOString().split('T')[0],
+      date: wibDate.toISOString().split('T')[0],
+      timestamp: now.toISOString(),
       desc: body.desc,
       amount: body.amount,
       type: body.type,

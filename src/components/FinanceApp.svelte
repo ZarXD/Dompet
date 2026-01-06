@@ -14,8 +14,8 @@
   import ReceiptScanner from './ReceiptScanner.svelte';
   
   // Utility imports
-  import { formatIDR, getFrequencyLabel } from '../utils/formatters.js';
-  import { generateInsights, predictSpending, getDaysUntilDeadline } from '../utils/calculations.js';
+  import { formatIDR, getFrequencyLabel, formatDateShort } from '../utils/formatters.js';
+  import { generateInsights, getDaysUntilDeadline } from '../utils/calculations.js';
   
   Chart.register(...registerables);
 
@@ -106,9 +106,7 @@
   }
   
   // Update prediction when transactions change
-  $: if (transactions.length > 0) {
-    spendingPrediction = predictSpending(transactions);
-  }
+
   
   // Financial Insights
   $: insights = generateInsights(transactions, monthlyBudget, budgetUsed, totalIncome, totalExpense);
@@ -648,7 +646,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
           <path fill-rule="evenodd" d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
         </svg>
-        📸 Scan Receipt (OCR)
+        🤖 AI Scan Receipt (Gemini)
       </button>
       
       <button type="submit" disabled={loading} class="w-full px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 disabled:opacity-50 text-white rounded-xl font-bold transition">
@@ -716,7 +714,7 @@
         <tbody>
           {#each filteredTransactions as transaction}
             <tr class="border-b border-white/5 hover:bg-white/5 transition">
-              <td class="py-3 px-2 text-sm text-gray-300">{transaction.date}</td>
+              <td class="py-3 px-2 text-sm text-gray-300">{formatDateShort(transaction.date)}</td>
               <td class="py-3 px-2">
                 <div class="text-sm text-white font-medium">{transaction.desc}</div>
                 {#if transaction.notes}
@@ -842,7 +840,7 @@
                     <p class="text-xs text-gray-400">
                       {getFrequencyLabel(recurring.frequency)} • {formatIDR(recurring.amount)}
                       {#if recurring.lastGenerated}
-                        <span class="text-green-400">• Terakhir: {recurring.lastGenerated}</span>
+                        <span class="text-green-400">• Terakhir: {formatDateShort(recurring.lastGenerated)}</span>
                       {/if}
                     </p>
                   </div>

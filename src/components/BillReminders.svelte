@@ -1,5 +1,5 @@
 <script>
-  import { formatIDR } from '../utils/formatters.js';
+  import { formatIDR, formatDateShort } from '../utils/formatters.js';
   
   export let upcomingBills = [];
 </script>
@@ -28,7 +28,7 @@
                  bill.daysUntil === 1 ? 'BESOK' : 
                  `${bill.daysUntil} HARI`}
               </p>
-              <p class="text-xs text-gray-500">{bill.nextDue}</p>
+              <p class="text-xs text-gray-500">{formatDateShort(bill.nextDue)}</p>
             </div>
           </div>
         </div>

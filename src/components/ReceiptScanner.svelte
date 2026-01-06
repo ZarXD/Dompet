@@ -1,6 +1,5 @@
 <script>
   import { createEventDispatcher } from 'svelte';
-  import { createWorker } from 'tesseract.js';
   
   export let onClose = () => {};
   
@@ -15,14 +14,6 @@
     desc: '',
     category: 'Lainnya'
   };
-  
-  let worker = null;
-  
-  async function initOCR() {
-    if (!worker) {
-      worker = await createWorker('ind'); // Indonesian language
-    }
-  }
   
   function handleFileSelect(event) {
     const file = event.target.files[0];
@@ -51,67 +42,45 @@
   }
   
   async function processImage() {
-    if (!imageFile) return;
+    if (!imageFile || !imagePreview) return;
     
     isProcessing = true;
     
     try {
-      await initOCR();
+      // Send image to Gemini API
+      const response = await fetch('/api/scan-receipt', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          image: imagePreview
+        })
+      });
+
+      const result = await response.json();
       
-      const { data: { text } } = await worker.recognize(imageFile);
-      ocrResult = text;
-      
-      // Extract data from OCR text
-      extractDataFromText(text);
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to scan receipt');
+      }
+
+      if (result.success && result.data) {
+        const data = result.data;
+        
+        // Set OCR result for display
+        ocrResult = `Merchant: ${data.merchant}\nAmount: ${data.amount}\nCategory: ${data.category}${data.items ? '\nItems:\n' + data.items.join('\n') : ''}`;
+        
+        // Extract data for form
+        extractedData.amount = data.amount.toString().replace(/[.,]/g, '');
+        extractedData.desc = data.merchant || '';
+        extractedData.category = data.category || 'Lainnya';
+      }
       
     } catch (error) {
-      console.error('OCR Error:', error);
-      alert('Failed to process image. Please try again.');
+      console.error('Scan Error:', error);
+      alert('Failed to scan receipt. Please try again.\n' + error.message);
     } finally {
       isProcessing = false;
-    }
-  }
-  
-  function extractDataFromText(text) {
-    // Clean text
-    const cleanText = text.replace(/\n+/g, ' ').trim();
-    
-    // Extract amount (look for numbers with Rp or IDR)
-    const amountPatterns = [
-      /Rp\.?\s*([\d.,]+)/i,
-      /IDR\.?\s*([\d.,]+)/i,
-      /TOTAL\.?\s*:?\s*([\d.,]+)/i,
-      /JUMLAH\.?\s*:?\s*([\d.,]+)/i,
-      /([\d.,]+)\s*Rp/i
-    ];
-    
-    for (const pattern of amountPatterns) {
-      const match = cleanText.match(pattern);
-      if (match) {
-        // Clean amount (remove dots/commas)
-        let amount = match[1].replace(/\./g, '').replace(/,/g, '');
-        extractedData.amount = amount;
-        break;
-      }
-    }
-    
-    // Extract description (first meaningful line or merchant name)
-    const lines = text.split('\n').filter(line => line.trim().length > 3);
-    if (lines.length > 0) {
-      // Try to find merchant name (usually first or second line)
-      extractedData.desc = lines[0].trim();
-    }
-    
-    // Try to guess category based on keywords
-    const lowerText = cleanText.toLowerCase();
-    if (lowerText.includes('food') || lowerText.includes('resto') || lowerText.includes('cafe') || lowerText.includes('makan')) {
-      extractedData.category = 'Makanan';
-    } else if (lowerText.includes('transport') || lowerText.includes('grab') || lowerText.includes('gojek')) {
-      extractedData.category = 'Transport';
-    } else if (lowerText.includes('shop') || lowerText.includes('toko') || lowerText.includes('mart')) {
-      extractedData.category = 'Belanja';
-    } else if (lowerText.includes('hospital') || lowerText.includes('klinik') || lowerText.includes('apotek')) {
-      extractedData.category = 'Kesehatan';
     }
   }
   
@@ -131,7 +100,7 @@
 <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" on:click={(e) => e.target === e.currentTarget && onClose()} on:keydown={(e) => e.key === 'Escape' && onClose()} role="dialog" aria-modal="true" tabindex="-1">
   <div class="bg-[#1e293b] border border-white/20 rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto" role="document">
     <div class="flex justify-between items-center mb-4">
-      <h3 class="text-xl font-bold text-white">📸 Receipt Scanner (OCR)</h3>
+      <h3 class="text-xl font-bold text-white">🤖 AI Receipt Scanner (Gemini)</h3>
       <button on:click={onClose} class="text-gray-400 hover:text-white transition" aria-label="Close">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
