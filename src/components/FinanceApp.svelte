@@ -748,8 +748,8 @@
 
 <!-- Edit Transaction Modal -->
 {#if showEditModal && editingTransaction}
-  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" on:click={() => showEditModal = false}>
-    <div class="bg-[#1e293b] border border-white/20 rounded-2xl p-6 max-w-md w-full" on:click|stopPropagation>
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" on:click={(e) => e.target === e.currentTarget && (showEditModal = false)} on:keydown={(e) => e.key === 'Escape' && (showEditModal = false)} role="dialog" aria-modal="true" tabindex="-1">
+    <div class="bg-[#1e293b] border border-white/20 rounded-2xl p-6 max-w-md w-full" role="document">
       <h3 class="text-xl font-bold text-white mb-4">Edit Transaksi</h3>
       
       <div class="space-y-3">
@@ -784,8 +784,8 @@
 
 <!-- Recurring Transactions Modal -->
 {#if showRecurringModal}
-  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" on:click={() => showRecurringModal = false}>
-    <div class="bg-[#1e293b] border border-white/20 rounded-2xl p-6 max-w-md w-full" on:click|stopPropagation>
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" on:click={(e) => e.target === e.currentTarget && (showRecurringModal = false)} on:keydown={(e) => e.key === 'Escape' && (showRecurringModal = false)} role="dialog" aria-modal="true" tabindex="-1">
+    <div class="bg-[#1e293b] border border-white/20 rounded-2xl p-6 max-w-md w-full" role="document">
       <h3 class="text-xl font-bold text-white mb-4">{editingRecurring ? 'Edit' : 'Tambah'} Transaksi Berulang</h3>
       
       <div class="space-y-3">
@@ -811,12 +811,12 @@
         
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="text-xs text-gray-400 mb-1 block">Mulai</label>
-            <input bind:value={newRecurring.startDate} type="date" class="w-full p-3 border border-white/10 rounded-xl bg-white/5 text-white focus:ring-2 focus:ring-purple-500 focus:outline-none" />
+            <label for="recurring-start-date" class="text-xs text-gray-400 mb-1 block">Mulai</label>
+            <input id="recurring-start-date" bind:value={newRecurring.startDate} type="date" class="w-full p-3 border border-white/10 rounded-xl bg-white/5 text-white focus:ring-2 focus:ring-purple-500 focus:outline-none" />
           </div>
           <div>
-            <label class="text-xs text-gray-400 mb-1 block">Berakhir (opsional)</label>
-            <input bind:value={newRecurring.endDate} type="date" class="w-full p-3 border border-white/10 rounded-xl bg-white/5 text-white focus:ring-2 focus:ring-purple-500 focus:outline-none" />
+            <label for="recurring-end-date" class="text-xs text-gray-400 mb-1 block">Berakhir (opsional)</label>
+            <input id="recurring-end-date" bind:value={newRecurring.endDate} type="date" class="w-full p-3 border border-white/10 rounded-xl bg-white/5 text-white focus:ring-2 focus:ring-purple-500 focus:outline-none" />
           </div>
         </div>
       </div>
@@ -847,12 +847,12 @@
                     </p>
                   </div>
                   <div class="flex gap-1">
-                    <button on:click={() => openEditRecurring(recurring)} class="p-1.5 hover:bg-white/10 rounded-lg transition text-cyan-400">
+                    <button on:click={() => openEditRecurring(recurring)} class="p-1.5 hover:bg-white/10 rounded-lg transition text-cyan-400" aria-label="Edit recurring transaction">
                       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                         <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
                       </svg>
                     </button>
-                    <button on:click={() => deleteRecurring(recurring.id)} class="p-1.5 hover:bg-white/10 rounded-lg transition text-red-400">
+                    <button on:click={() => deleteRecurring(recurring.id)} class="p-1.5 hover:bg-white/10 rounded-lg transition text-red-400" aria-label="Delete recurring transaction">
                       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
                       </svg>
@@ -870,8 +870,8 @@
 
 <!-- Savings Goals Modal -->
 {#if showGoalsModal}
-  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" on:click={() => showGoalsModal = false}>
-    <div class="bg-[#1e293b] border border-white/20 rounded-2xl p-6 max-w-md w-full" on:click|stopPropagation>
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" on:click={(e) => e.target === e.currentTarget && (showGoalsModal = false)} on:keydown={(e) => e.key === 'Escape' && (showGoalsModal = false)} role="dialog" aria-modal="true" tabindex="-1">
+    <div class="bg-[#1e293b] border border-white/20 rounded-2xl p-6 max-w-md w-full" role="document">
       <h3 class="text-xl font-bold text-white mb-4">{editingGoal ? 'Edit' : 'Tambah'} Savings Goal</h3>
       
       <div class="space-y-3">
@@ -883,8 +883,8 @@
         {/if}
         
         <div>
-          <label class="text-xs text-gray-400 mb-1 block">Deadline (opsional)</label>
-          <input bind:value={newGoal.deadline} type="date" class="w-full p-3 border border-white/10 rounded-xl bg-white/5 text-white focus:ring-2 focus:ring-green-500 focus:outline-none" />
+          <label for="goal-deadline" class="text-xs text-gray-400 mb-1 block">Deadline (opsional)</label>
+          <input id="goal-deadline" bind:value={newGoal.deadline} type="date" class="w-full p-3 border border-white/10 rounded-xl bg-white/5 text-white focus:ring-2 focus:ring-green-500 focus:outline-none" />
         </div>
       </div>
       

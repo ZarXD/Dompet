@@ -128,11 +128,11 @@
   }
 </script>
 
-<div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" on:click={onClose}>
-  <div class="bg-[#1e293b] border border-white/20 rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto" on:click|stopPropagation>
+<div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" on:click={(e) => e.target === e.currentTarget && onClose()} on:keydown={(e) => e.key === 'Escape' && onClose()} role="dialog" aria-modal="true" tabindex="-1">
+  <div class="bg-[#1e293b] border border-white/20 rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto" role="document">
     <div class="flex justify-between items-center mb-4">
       <h3 class="text-xl font-bold text-white">📸 Receipt Scanner (OCR)</h3>
-      <button on:click={onClose} class="text-gray-400 hover:text-white transition">
+      <button on:click={onClose} class="text-gray-400 hover:text-white transition" aria-label="Close">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
@@ -165,6 +165,7 @@
           <button 
             on:click={clearImage}
             class="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-2 transition"
+            aria-label="Clear image"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
               <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
@@ -195,24 +196,27 @@
               <h4 class="text-sm font-bold text-green-400 mb-3">✅ Extracted Data:</h4>
               <div class="space-y-2">
                 <div>
-                  <label class="text-xs text-gray-400">Amount</label>
+                  <label for="ocr-amount" class="text-xs text-gray-400">Amount</label>
                   <input 
+                    id="ocr-amount"
                     bind:value={extractedData.amount}
                     type="number"
                     class="w-full p-2 border border-white/10 rounded-lg bg-white/5 text-white text-sm focus:ring-2 focus:ring-green-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label class="text-xs text-gray-400">Description</label>
+                  <label for="ocr-description" class="text-xs text-gray-400">Description</label>
                   <input 
+                    id="ocr-description"
                     bind:value={extractedData.desc}
                     type="text"
                     class="w-full p-2 border border-white/10 rounded-lg bg-white/5 text-white text-sm focus:ring-2 focus:ring-green-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label class="text-xs text-gray-400">Category</label>
+                  <label for="ocr-category" class="text-xs text-gray-400">Category</label>
                   <select 
+                    id="ocr-category"
                     bind:value={extractedData.category}
                     class="w-full p-2 border border-white/10 rounded-lg bg-white/5 text-white text-sm focus:ring-2 focus:ring-green-500 focus:outline-none"
                   >
