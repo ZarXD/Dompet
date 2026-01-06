@@ -1,5 +1,8 @@
 <script>
   import { createEventDispatcher } from 'svelte';
+  import { showError } from '../utils/swal.js';
+  import 'sweetalert2/dist/sweetalert2.min.css';
+  import '../styles/swal-custom.css';
   
   export let onClose = () => {};
   
@@ -21,13 +24,13 @@
     
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      alert('Please select an image file');
+      showError('Silakan pilih file gambar', 'File Invalid');
       return;
     }
     
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      alert('File too large! Max 5MB');
+      showError('Ukuran file terlalu besar! Maksimal 5MB', 'File Terlalu Besar');
       return;
     }
     
@@ -78,14 +81,14 @@
       
     } catch (error) {
       console.error('Scan Error:', error);
-      alert('Failed to scan receipt. Please try again.\n' + error.message);
+      showError('Gagal memindai struk. Silakan coba lagi.\n' + error.message, 'Scan Gagal');
     } finally {
       isProcessing = false;
     }
   }
   
   function useExtractedData() {
-    dispatch('extracted', extractedData);
+    dispatch('extracted', { ...extractedData, autoSubmit: true });
     onClose();
   }
   

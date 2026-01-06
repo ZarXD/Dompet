@@ -16,6 +16,9 @@
   // Utility imports
   import { formatIDR, getFrequencyLabel, formatDateShort } from '../utils/formatters.js';
   import { generateInsights, getDaysUntilDeadline } from '../utils/calculations.js';
+  import { showSuccess, showError, showConfirm, toastSuccess, toastError } from '../utils/swal.js';
+  import 'sweetalert2/dist/sweetalert2.min.css';
+  import '../styles/swal-custom.css';
   
   Chart.register(...registerables);
 
@@ -140,7 +143,10 @@
   }
 
   async function addTransaction() {
-    if (!desc || !amount) return;
+    if (!desc || !amount) {
+      showError('Mohon isi keterangan dan jumlah', 'Data Tidak Lengkap');
+      return;
+    }
     loading = true;
     const res = await fetch('/api/transaksi', {
       method: 'POST',
@@ -149,9 +155,12 @@
     });
     if (res.ok) {
       await fetchTransactions();
+      toastSuccess(`Transaksi berhasil ditambahkan!`);
       desc = '';
       amount = '';
       notes = '';
+    } else {
+      toastError('Gagal menambahkan transaksi');
     }
     loading = false;
   }
@@ -171,11 +180,16 @@
     if (res.ok) {
       await fetchTransactions();
       showEditModal = false;
+      toastSuccess('Transaksi berhasil diperbarui!');
+    } else {
+      toastError('Gagal memperbarui transaksi');
     }
   }
 
   async function deleteTransaction(id) {
-    if (!confirm('Hapus transaksi ini?')) return;
+    const result = await showConfirm('Yakin ingin menghapus transaksi ini?', 'Konfirmasi Hapus');
+    if (!result.isConfirmed) return;
+    
     const res = await fetch('/api/transaksi', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
@@ -183,6 +197,9 @@
     });
     if (res.ok) {
       await fetchTransactions();
+      toastSuccess('Transaksi berhasil dihapus!');
+    } else {
+      toastError('Gagal menghapus transaksi');
     }
   }
 
@@ -191,6 +208,7 @@
     if (typeof window !== 'undefined' && localStorage) {
       localStorage.setItem('monthlyBudget', monthlyBudget.toString());
     }
+    toastSuccess('Budget bulanan berhasil diatur!');
   }
 
   // Recurring Transactions Management
@@ -330,13 +348,18 @@
     showReceiptScanner = true;
   }
 
-  function handleExtractedData({ detail }) {
+  async function handleExtractedData({ detail }) {
     // Auto-fill form with extracted data
     if (detail.amount) amount = detail.amount;
     if (detail.desc) desc = detail.desc;
     if (detail.category) category = detail.category;
     type = 'expense'; // Receipts are usually expenses
     showReceiptScanner = false;
+    
+    // Auto-submit if flag is set
+    if (detail.autoSubmit) {
+      await addTransaction(new Event('submit'));
+    }
   }
 
   function addToGoal({ detail }) {
@@ -345,7 +368,7 @@
       if (g.id === id) {
         const newCurrent = Math.min(Number(g.current) + Number(addAmount), Number(g.target));
         if (newCurrent >= Number(g.target) && Number(g.current) < Number(g.target)) {
-          setTimeout(() => alert(`🎉 Selamat! Goal "${g.name}" tercapai!`), 100);
+          setTimeout(() => showSuccess(`Goal "${g.name}" sudah tercapai! 🎉`, 'Selamat!'), 100);
         }
         return { ...g, current: newCurrent };
       }
@@ -427,7 +450,10 @@
   }
 
   function downloadCSV() {
-    if (transactions.length === 0) return alert("Belum ada data untuk diexport!");
+    if (transactions.length === 0) {
+      showError('Belum ada data untuk diexport!', 'Tidak Ada Data');
+      return;
+    }
 
     const csvContent = [
       ['Tanggal', 'Keterangan', 'Kategori', 'Tipe', 'Jumlah', 'Catatan'].join(','),

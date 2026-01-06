@@ -41,7 +41,7 @@
     </div>
   {:else}
     <!-- No budget set - show input -->
-    <div class="flex gap-3 mb-4">
+    <div class="flex flex-col md:flex-row gap-3 mb-4">
       <input 
         bind:value={budgetInput} 
         type="number" 
@@ -50,7 +50,7 @@
       />
       <button 
         on:click={handleSaveBudget}
-        class="px-6 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white rounded-xl font-bold transition flex items-center gap-2"
+        class="w-full md:w-auto px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white rounded-xl font-bold transition flex items-center justify-center gap-2"
       >
         <Check class="w-4 h-4" />
         Set
